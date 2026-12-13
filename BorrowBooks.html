@@ -1,0 +1,581 @@
+
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Somali Online Library</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f5f8;
+    margin: 0;
+    color: #263445;
+}
+
+header {
+    background: #174477;
+    color: white;
+    text-align: center;
+    padding: 28px 15px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    padding: 20px;
+}
+
+.books {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.book, .details, .rent-form {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #ddd;
+}
+
+.book img {
+    width: 100%;
+    height: 230px;
+    object-fit: contain;
+    background: #f3f3f3;
+    border-radius: 7px;
+}
+
+.book h3 {
+    color: #174477;
+}
+
+button {
+    padding: 12px 17px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+    background: #176cba;
+    margin: 5px 0;
+}
+
+button:disabled {
+    background: gray;
+    cursor: not-allowed;
+}
+
+.rent {
+    background: #16834a;
+    width: 100%;
+}
+
+.back {
+    background: #555;
+}
+
+.whatsapp {
+    background: #16834a;
+    width: 100%;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 15px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+label {
+    font-weight: bold;
+}
+
+.hidden {
+    display: none;
+}
+
+.details img {
+    width: 180px;
+    height: 230px;
+    object-fit: contain;
+    display: block;
+    margin: 10px auto;
+}
+
+.price {
+    color: green;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    background: #174477;
+    color: white;
+    margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Somali Online Library</h1>
+    <p>Akhriso - Baro - Amaahso</p>
+    <p>All Books Are FREE</p>
+</header>
+
+<div class="container">
+
+<!-- HOME PAGE -->
+
+<section id="homePage">
+
+<h2>Our Somali Books</h2>
+<p>Dooro buugga aad rabto inaad akhrisato.</p>
+
+<div class="books" id="bookList"></div>
+
+</section>
+
+
+<!-- BOOK DETAILS PAGE -->
+
+<section id="detailsPage" class="hidden">
+
+<div class="details">
+
+<button class="back" onclick="goHome()">
+Back to Books
+</button>
+
+<img id="detailImage" alt="Book Cover">
+
+<h2 id="detailTitle"></h2>
+
+<p id="detailAuthor"></p>
+
+<p class="price">Rental Price: FREE ($0)</p>
+
+<h3>Book Description</h3>
+
+<p id="detailDescription"></p>
+
+<h3>Book Contents</h3>
+
+<p id="detailContent"></p>
+
+<hr>
+
+<h2>Rent This Book</h2>
+
+<p>Buuxi xogtaada si aad buugga u dalbato.</p>
+
+<div class="rent-form">
+
+<label>Your Full Name</label>
+<input id="borrowerName"
+type="text"
+placeholder="Geli magacaaga"
+required>
+
+<label>Borrow Date & Time</label>
+<input id="borrowDate"
+type="datetime-local"
+required>
+
+<label>Return Date & Time</label>
+<input id="returnDate"
+type="datetime-local"
+required>
+
+<button class="whatsapp" onclick="sendRequest()">
+Rent Book via WhatsApp
+</button>
+
+</div>
+
+</div>
+
+</section>
+
+</div>
+
+<footer>
+<p>Somali Online Library</p>
+<p>Learn About Somalia</p>
+</footer>
+
+
+<script>
+
+// 1. BOOK DATABASE
+
+const books = [
+
+{
+id: 1,
+
+title: "Taariikhda Soomaaliya",
+
+author: "Somali History Library",
+
+description:
+"Buuggani wuxuu ka hadlayaa taariikhda Soomaaliya, gumeysiga, halgankii gobannimada, xornimada iyo isbeddelladii dalka soo maray.",
+
+content:
+"Cutubyada buugga:\n\n" +
+"1. Taariikhda hore ee Soomaaliya.\n" +
+"2. Gumeysiga Soomaaliya.\n" +
+"3. Halgankii gobannimada.\n" +
+"4. Xornimada 1960.\n" +
+"5. Midowgii Soomaaliya.\n" +
+"6. Taariikhda casriga ah.",
+
+color: "#174477",
+symbol: "🇸🇴"
+},
+
+{
+id: 2,
+
+title: "Taariikhda Madaxda Soomaaliya",
+
+author: "Somali History Library",
+
+description:
+"Buuggani wuxuu ka hadlayaa hoggaamiyayaashii iyo madaxweynayaashii Soomaaliya, xilliyadii ay dalka soo maamuleen iyo isbeddelladii siyaasadeed.",
+
+content:
+"Cutubyada buugga:\n\n" +
+"1. Aasaaskii Jamhuuriyadda.\n" +
+"2. Madaxweynihii ugu horreeyay.\n" +
+"3. Dowladdii militariga.\n" +
+"4. Burburkii dowladdii dhexe.\n" +
+"5. Dowladihii ku-meelgaarka ahaa.\n" +
+"6. Dowladaha Federaalka.",
+
+color: "#78502b",
+symbol: "📜"
+},
+
+{
+id: 3,
+
+title: "Nolosha iyo Dhaqanka Soomaaliya",
+
+author: "Somali History Library",
+
+description:
+"Buuggani wuxuu ka hadlayaa nolosha dadka Soomaaliyeed, dhaqanka, afka, suugaanta, ganacsiga, waxbarashada iyo hab nololeedka dalka.",
+
+content:
+"Cutubyada buugga:\n\n" +
+"1. Dhaqanka Soomaaliyeed.\n" +
+"2. Afka iyo suugaanta.\n" +
+"3. Nolosha reer miyiga.\n" +
+"4. Nolosha magaalooyinka.\n" +
+"5. Ganacsiga iyo dhaqaalaha.\n" +
+"6. Waxbarashada.\n" +
+"7. Deegaanka Soomaaliya.",
+
+color: "#35664c",
+symbol: "🌴"
+}
+
+];
+
+
+// 2. CREATE BOOK COVER IMAGES
+
+function createCover(book) {
+
+let svg = `
+<svg xmlns="http://www.w3.org/2000/svg"
+width="400" height="520">
+
+<rect width="400" height="520"
+fill="${book.color}"/>
+
+<rect x="15" y="15" width="370"
+height="490" fill="none"
+stroke="#ffffff" stroke-width="3"/>
+
+<text x="200" y="155"
+font-size="90" text-anchor="middle">
+${book.symbol}
+</text>
+
+<text x="200" y="260"
+font-size="28" fill="white"
+text-anchor="middle"
+font-weight="bold">
+SOMALI LIBRARY
+</text>
+
+<foreignObject x="35" y="300"
+width="330" height="130">
+
+<div xmlns="http://www.w3.org/1999/xhtml"
+style="color:white;text-align:center;
+font-family:Arial;font-size:25px;
+font-weight:bold;">
+${book.title}
+</div>
+
+</foreignObject>
+
+</svg>
+`;
+
+return "data:image/svg+xml;charset=UTF-8," +
+encodeURIComponent(svg);
+
+}
+
+
+// 3. DISPLAY BOOKS
+
+function displayBooks() {
+
+let output = "";
+
+books.forEach(book => {
+
+output += `
+
+<div class="book">
+
+<img src="${createCover(book)}"
+alt="${book.title}">
+
+<h3>${book.title}</h3>
+
+<p>${book.description}</p>
+
+<p class="price">FREE - $0</p>
+
+<button onclick="viewBook(${book.id})">
+View Details
+</button>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("bookList").innerHTML = output;
+
+}
+
+
+// 4. OPEN BOOK DETAILS PAGE
+
+let selectedBook = null;
+
+function viewBook(id) {
+
+selectedBook = books.find(book => book.id === id);
+
+if (!selectedBook) return;
+
+document.getElementById("homePage")
+.classList.add("hidden");
+
+document.getElementById("detailsPage")
+.classList.remove("hidden");
+
+document.getElementById("detailImage").src =
+createCover(selectedBook);
+
+document.getElementById("detailTitle").innerText =
+selectedBook.title;
+
+document.getElementById("detailAuthor").innerText =
+"Author: " + selectedBook.author;
+
+document.getElementById("detailDescription").innerText =
+selectedBook.description;
+
+document.getElementById("detailContent").innerText =
+selectedBook.content;
+
+window.scrollTo(0, 0);
+
+}
+
+
+// 5. BACK TO HOME
+
+function goHome() {
+
+document.getElementById("detailsPage")
+.classList.add("hidden");
+
+document.getElementById("homePage")
+.classList.remove("hidden");
+
+selectedBook = null;
+
+window.scrollTo(0, 0);
+
+}
+
+
+// 6. SEND RENT REQUEST TO WHATSAPP
+
+function sendRequest() {
+
+if (!selectedBook) return;
+
+let name = document
+.getElementById("borrowerName").value.trim();
+
+let borrowDate = document
+.getElementById("borrowDate").value;
+
+let returnDate = document
+.getElementById("returnDate").value;
+
+if (!name || !borrowDate || !returnDate) {
+
+alert("Fadlan buuxi dhammaan xogta.");
+
+return;
+
+}
+
+let borrow = new Date(borrowDate);
+
+let returning = new Date(returnDate);
+
+if (isNaN(borrow.getTime()) ||
+isNaN(returning.getTime()) ||
+returning <= borrow) {
+
+alert("Return date waa inuu ka dambeeyaa Borrow date.");
+
+return;
+
+}
+
+// FORMAT DATE AND TIME
+
+function formatDate(date) {
+
+return date.toLocaleString("en-GB", {
+dateStyle: "medium",
+timeStyle: "short"
+});
+
+}
+
+// WHATSAPP MESSAGE
+
+let message =
+
+"NEW BOOK RENT REQUEST\n\n" +
+
+"Borrower's Name: " + name + "\n\n" +
+
+"Book Name: " + selectedBook.title + "\n\n" +
+
+"Book Author: " + selectedBook.author + "\n\n" +
+
+"Rental Price: FREE ($0)\n\n" +
+
+"Borrow Date & Time: " +
+formatDate(borrow) + "\n\n" +
+
+"Return Date & Time: " +
+formatDate(returning) + "\n\n" +
+
+"Request sent from Somali Online Library.";
+
+// SOMALIA COUNTRY CODE +252
+
+let phone = "252618292193";
+
+let whatsappURL =
+"https://wa.me/" + phone +
+"?text=" + encodeURIComponent(message);
+
+// OPEN WHATSAPP
+
+window.open(whatsappURL, "_blank");
+
+alert(
+"Dalabka waa la diyaariyay. " +
+"Fadlan WhatsApp ka riix SEND."
+);
+
+}
+
+function sendRequest() {
+
+    if (!selectedBook) return;
+
+    let name = document.getElementById("borrowerName").value.trim();
+    let borrowDate = document.getElementById("borrowDate").value;
+    let returnDate = document.getElementById("returnDate").value;
+
+    if (!name || !borrowDate || !returnDate) {
+        alert("Fadlan buuxi dhammaan xogta.");
+        return;
+    }
+
+    let borrow = new Date(borrowDate);
+    let returning = new Date(returnDate);
+
+    if (isNaN(borrow.getTime()) ||
+        isNaN(returning.getTime()) ||
+        returning <= borrow) {
+        alert("Return date waa inuu ka dambeeyaa Borrow date.");
+        return;
+    }
+
+    function formatDate(date) {
+        return date.toLocaleString("en-GB", {
+            dateStyle: "medium",
+            timeStyle: "short"
+        });
+    }
+
+    let message =
+        "NEW BOOK RENT REQUEST\n\n" +
+        "Name: " + name + "\n" +
+        "Book: " + selectedBook.title + "\n" +
+        "Price: FREE\n" +
+        "Borrow Date: " + formatDate(borrow) + "\n" +
+        "Return Date: " + formatDate(returning);
+
+    let phone = "252618292193";
+
+    let whatsappURL =
+        "https://wa.me/" + phone +
+        "?text=" + encodeURIComponent(message);
+
+    // Fur WhatsApp tab cusub
+    window.open(whatsappURL, "_blank");
+
+    // Qofka ku hay bogga buugga
+    alert("Fariinta waa diyaar. WhatsApp ka riix SEND.");
+}
+
+
+// 7. START SYSTEM
+
+displayBooks();
+
+</script>
+
+</body>
+</html>
